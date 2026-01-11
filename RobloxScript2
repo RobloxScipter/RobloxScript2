@@ -1,0 +1,94 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+humanoid.WalkSpeed = 150
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyBtn = Instance.new("TextButton")
+local FarmBtn = Instance.new("TextButton")
+local TPBtn = Instance.new("TextButton")
+
+ScreenGui.Parent = game.CoreGui
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
+MainFrame.Size = UDim2.new(0, 200, 0, 250)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+Title.Parent = MainFrame
+Title.Text = "ADOPT ME HUB"
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+
+local flying = false
+FlyBtn.Parent = MainFrame
+FlyBtn.Text = "FLY (Speed 150)"
+FlyBtn.Size = UDim2.new(0.9, 0, 0, 40)
+FlyBtn.Position = UDim2.new(0.05, 0, 0.2, 0)
+FlyBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+FlyBtn.TextColor3 = Color3.new(1, 1, 1)
+
+FlyBtn.MouseButton1Click:Connect(function()
+    flying = not flying
+    if flying then
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.Name = "FlyVelocity"
+        bv.Parent = character.HumanoidRootPart
+        
+        task.spawn(function()
+            while flying do
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 150
+                task.wait(0.01)
+            end
+            bv:Destroy()
+        end)
+    else
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    end
+end)
+
+local farming = false
+FarmBtn.Parent = MainFrame
+FarmBtn.Text = "AUTO FARM"
+FarmBtn.Size = UDim2.new(0.9, 0, 0, 40)
+FarmBtn.Position = UDim2.new(0.05, 0, 0.45, 0)
+FarmBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+FarmBtn.TextColor3 = Color3.new(1, 1, 1)
+
+FarmBtn.MouseButton1Click:Connect(function()
+    farming = not farming
+    if farming then
+        FarmBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        task.spawn(function()
+            while farming do
+                pcall(function()
+                    game:GetService("ReplicatedStorage").API["HousingAPI/ActivateFurniture"]:InvokeServer(player)
+                end)
+                task.wait(5)
+            end
+        end)
+    else
+        FarmBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    end
+end)
+
+TPBtn.Parent = MainFrame
+TPBtn.Text = "TELEPORT: TOWN"
+TPBtn.Size = UDim2.new(0.9, 0, 0, 40)
+TPBtn.Position = UDim2.new(0.05, 0, 0.7, 0)
+TPBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+TPBtn.TextColor3 = Color3.new(1, 1, 1)
+
+TPBtn.MouseButton1Click:Connect(function()
+    character.HumanoidRootPart.CFrame = CFrame.new(-180, 25, -150)
+end)
